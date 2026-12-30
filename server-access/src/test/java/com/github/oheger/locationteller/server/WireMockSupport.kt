@@ -25,7 +25,7 @@ import com.github.tomakehurst.wiremock.stubbing.StubMapping
 import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.Spec
 import io.kotest.core.test.TestCase
-import io.kotest.core.test.TestResult
+import io.kotest.engine.test.TestResult
 
 /**
  * A class providing functionality to use a WireMock server in a test spec.

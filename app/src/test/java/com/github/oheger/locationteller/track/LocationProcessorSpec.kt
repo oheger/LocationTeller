@@ -20,7 +20,6 @@ import com.github.oheger.locationteller.ResetDispatcherListener
 import com.github.oheger.locationteller.server.TimeData
 import com.github.oheger.locationteller.server.TimeService
 import com.google.android.gms.location.LocationResult
-import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.doubles.shouldBeExactly
 import io.kotest.matchers.shouldBe
@@ -34,7 +33,7 @@ import kotlinx.coroutines.channels.SendChannel
  * Test class for [LocationProcessor].
  */
 class LocationProcessorSpec : StringSpec() {
-    override fun listeners(): List<TestListener> = listOf(ResetDispatcherListener)
+    override val extensions = listOf(ResetDispatcherListener)
 
     /**
      * Creates a mock for an updater actor that is prepared to expect a message

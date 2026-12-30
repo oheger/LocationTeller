@@ -14,25 +14,29 @@
  * limitations under the License.
  */
 apply plugin: 'com.android.application'
-
-apply plugin: 'kotlin-android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 android {
-    compileSdkVersion 32
+    namespace = 'com.github.oheger.locationteller'
+    compileSdk = 37
+    compileSdkMinor = 2
+
     defaultConfig {
-        applicationId "com.github.oheger.locationteller"
-        minSdkVersion 23
-        targetSdkVersion 32
-        versionCode 1
-        versionName "1.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        multiDexEnabled true
+        applicationId = "com.github.oheger.locationteller"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled = true
     }
-    packagingOptions {
+
+    packaging {
         resources {
             excludes += ['META-INF/*.kotlin_module']
         }
     }
+
     testOptions {
         unitTests {
             returnDefaultValues = true
@@ -42,26 +46,34 @@ android {
             }
         }
     }
+
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
     buildFeatures {
-        compose true
+        compose = true
+        buildConfig = true
     }
+
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '1.8'
+}
+
+kotlin {
+    compilerOptions {
+        optIn.addAll([
+            "kotlinx.coroutines.ObsoleteCoroutinesApi",
+            "kotlinx.coroutines.ExperimentalCoroutinesApi",
+            "com.google.accompanist.permissions.ExperimentalPermissionsApi"
+        ])
+        freeCompilerArgs.addAll(["-jvm-default=no-compatibility"])
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion '1.1.1'
-    }
-    namespace 'com.github.oheger.locationteller'
 }
 
 dependencies {
@@ -69,13 +81,14 @@ dependencies {
     implementation "androidx.activity:activity-compose:$versionComposeActivity"
     implementation "androidx.compose.animation:animation:$versionCompose"
     implementation "androidx.compose.material:material:$versionCompose"
+    implementation "androidx.compose.material:material-icons-core:$versionComposeIcons"
     implementation "androidx.compose.ui:ui-tooling:$versionCompose"
     implementation "androidx.lifecycle:lifecycle-viewmodel-compose:$versionComposeViewModel"
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation "androidx.navigation:navigation-compose:$versionComposeNavigation"
-    implementation 'androidx.preference:preference-ktx:1.2.0'
+    implementation 'androidx.preference:preference-ktx:1.2.1'
     implementation "com.google.accompanist:accompanist-permissions:$versionAccompanist"
-    implementation 'com.google.android.gms:play-services-location:20.0.0'
+    implementation "com.google.android.gms:play-services-location:$versionPlayServicesLocation"
     implementation "com.google.android.gms:play-services-maps:$versionPlayServicesMaps"
     implementation "com.google.maps.android:maps-compose:$versionComposeMaps"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$versionCoroutines"
@@ -85,26 +98,17 @@ dependencies {
 
     debugImplementation "androidx.compose.ui:ui-test-manifest:$versionCompose"
     testImplementation "androidx.compose.ui:ui-test-junit4:$versionCompose"
-    testImplementation 'androidx.test:core-ktx:1.4.0'
-    testImplementation 'androidx.test.espresso:espresso-core:3.4.0'
-    testImplementation 'androidx.test.ext:junit:1.1.3'
-    testImplementation 'androidx.test:rules:1.4.0'
+    testImplementation 'androidx.test:core-ktx:1.7.0'
+    testImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+    testImplementation 'androidx.test.ext:junit:1.3.0'
+    testImplementation 'androidx.test:rules:1.7.0'
     testImplementation "io.kotest:kotest-assertions-core:$versionKoTest"
     testImplementation "io.kotest:kotest-runner-junit5:$versionKoTest"
     testImplementation "io.mockk:mockk:$versionMockK"
-    testImplementation 'org.jetbrains.kotlin:kotlin-reflect:1.6.21'
+    testImplementation "org.jetbrains.kotlin:kotlin-reflect"
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$versionCoroutines"
     testImplementation "org.robolectric:robolectric:$versionRobolectric"
     testImplementation "org.junit.vintage:junit-vintage-engine:$versionJUnit5"
-}
-
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    kotlinOptions {
-        freeCompilerArgs += "-opt-in=kotlinx.coroutines.ObsoleteCoroutinesApi"
-        freeCompilerArgs += "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
-        freeCompilerArgs += "-opt-in=com.google.accompanist.permissions.ExperimentalPermissionsApi"
-        freeCompilerArgs += "-Xjvm-default=all"
-    }
 }
 
 // Disable release test execution for now because some dependencies cannot be resolved.

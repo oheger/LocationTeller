@@ -568,7 +568,7 @@ class UploadControllerSpec : StringSpec() {
          * @return the test location data derived from this index
          */
         private fun locationData(index: Int): LocationData =
-            LocationData(100.0 + index, 100.0 - index, TimeData(System.currentTimeMillis()))
+            LocationData(100.0 + index, 100.0 - index, TimeData(referenceTime + index * 1000))
 
         /**
          * Convenience function to create a _LocationUpdate_ object for the

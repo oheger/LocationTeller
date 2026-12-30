@@ -18,7 +18,6 @@ package com.github.oheger.locationteller.duration
 import com.github.oheger.locationteller.ResetDispatcherListener
 import com.github.oheger.locationteller.duration.TickerService.Companion.createTickerService
 
-import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.ints.beInRange
 import io.kotest.matchers.should
@@ -37,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Test class for [TickerService].
  */
 class TickerServiceSpec : StringSpec() {
-    override fun listeners(): List<TestListener> = listOf(ResetDispatcherListener)
+    override val extensions = listOf(ResetDispatcherListener)
 
     init {
         "TickerService should send ticks periodically" {

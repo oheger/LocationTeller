@@ -319,8 +319,9 @@ class ConfigUiSpec {
     fun `A Double configuration item is correctly displayed`() {
         val value = 3.1415
         val formattedValue = "3,14"
-        val formatter = mockk<NumberFormat>()
-        every { formatter.format(value) } returns formattedValue
+        val formatter = NumberFormat.getNumberInstance(Locale.GERMANY).apply {
+            maximumFractionDigits = 2
+        }
 
         composableTestRule.setContent {
             ConfigDoubleItem(

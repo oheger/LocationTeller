@@ -182,8 +182,8 @@ class TrackViewModelImpl(
      * React on a change in the application's [preferences] by updating this model if it is affected by this
      * [property].
      */
-    override fun onSharedPreferenceChanged(preferences: SharedPreferences, property: String) {
-        propertyChanged(property)
+    override fun onSharedPreferenceChanged(preferences: SharedPreferences?, property: String?) {
+        property?.let { propertyChanged(it) }
     }
 
     /**

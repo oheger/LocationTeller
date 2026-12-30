@@ -318,7 +318,12 @@ class ReceiverViewSpec {
         model: ReceiverViewModel = PreviewReceiverViewModel()
     ): ReceiverViewModel {
         composeTestRule.setContent {
-            ReceiverView(model = model, locationPermissionState = permissionState, openDrawer = {})
+            ReceiverView(
+                model = model,
+                locationPermissionState = permissionState,
+                openDrawer = {},
+                mapStyleOptions = null
+            )
         }
 
         return model

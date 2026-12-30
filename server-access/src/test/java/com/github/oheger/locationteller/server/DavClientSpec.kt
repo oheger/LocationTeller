@@ -18,7 +18,6 @@ package com.github.oheger.locationteller.server
 import com.github.oheger.locationteller.server.WireMockSupport.Companion.authorized
 import com.github.tomakehurst.wiremock.client.BasicCredentials
 import com.github.tomakehurst.wiremock.client.WireMock.*
-import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -29,7 +28,7 @@ import io.kotest.matchers.shouldBe
 class DavClientSpec : StringSpec() {
     private val wireMockSupport = WireMockSupport()
 
-    override fun listeners(): List<TestListener> = listOf(wireMockSupport)
+    override val extensions = listOf(wireMockSupport)
 
     /**
      * Adds a stubbing declaration for a request to a folder that is served with
