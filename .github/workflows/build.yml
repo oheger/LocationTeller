@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v6
+    - name: Set up JDK
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+    - name: Create Google Maps API key resource
+      env:
+        GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+      run: |
+        KEY="${GOOGLE_MAPS_API_KEY:-DUMMY_CI_KEY}"
+        mkdir -p app/src/main/res/values
+        cat > app/src/main/res/values/google_maps_api.xml <<XML
+        <resources>
+            <string name="google_maps_key" translatable="false">${KEY}</string>
+        </resources>
+        XML
+    - name: Execute Gradle build
+      run: ./gradlew build
