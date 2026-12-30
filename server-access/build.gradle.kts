@@ -1,16 +1,16 @@
-val versionCoroutines: String by project
-val versionHttpClient: String by project
-val versionSlf4j: String by project
+val versionCoroutines = providers.gradleProperty("versionCoroutines").get()
+val versionHttpClient = providers.gradleProperty("versionHttpClient").get()
+val versionSlf4j = providers.gradleProperty("versionSlf4j").get()
 
-val versionCommonsCodec: String by project
-val versionCommonsLang: String by project
-val versionKoTest: String by project
-val versionMockK: String by project
-val versionWiremock: String by project
+val versionCommonsCodec = providers.gradleProperty("versionCommonsCodec").get()
+val versionCommonsLang = providers.gradleProperty("versionCommonsLang").get()
+val versionKoTest = providers.gradleProperty("versionKoTest").get()
+val versionMockK = providers.gradleProperty("versionMockK").get()
+val versionWiremock = providers.gradleProperty("versionWiremock").get()
 
 plugins {
     id("java-library")
-    id("kotlin")
+    kotlin("jvm")
 }
 
 dependencies {
@@ -23,7 +23,7 @@ dependencies {
     testImplementation("org.apache.commons:commons-lang3:$versionCommonsLang")
     testImplementation("io.kotest:kotest-runner-junit5:$versionKoTest")
     testImplementation("io.kotest:kotest-assertions-core:$versionKoTest")
-    testImplementation("com.github.tomakehurst:wiremock:$versionWiremock")
+    testImplementation("org.wiremock:wiremock:$versionWiremock")
     testImplementation("io.mockk:mockk:$versionMockK")
 }
 
@@ -32,6 +32,12 @@ tasks.withType<Test>().configureEach {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }

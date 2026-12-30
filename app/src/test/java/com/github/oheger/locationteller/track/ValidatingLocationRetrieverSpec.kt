@@ -20,7 +20,6 @@ import com.github.oheger.locationteller.MockDispatcher
 import com.github.oheger.locationteller.ResetDispatcherListener
 import com.github.oheger.locationteller.server.TimeData
 import com.github.oheger.locationteller.server.TimeService
-import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -121,7 +120,7 @@ class ValidatingLocationRetrieverSpec : StringSpec({
         }
     }
 }) {
-    override fun listeners(): List<TestListener> = listOf(ResetDispatcherListener)
+    override val extensions = listOf(ResetDispatcherListener)
 }
 
 /** Average walking speed in m/s ~ 4 km/h. */

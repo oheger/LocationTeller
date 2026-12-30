@@ -24,7 +24,6 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.Priority
-import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -37,7 +36,7 @@ import java.util.concurrent.atomic.AtomicReference
  * Test class for [[LocationRetrieverImpl]].
  */
 class LocationRetrieverImplSpec : StringSpec() {
-    override fun listeners(): List<TestListener> = listOf(ResetDispatcherListener)
+    override val extensions = listOf(ResetDispatcherListener)
 
     /**
      * Installs a mock dispatcher for the main thread.
@@ -53,17 +52,19 @@ class LocationRetrieverImplSpec : StringSpec() {
             val refCallback = AtomicReference<LocationCallback>()
             val looper = mockLooper()
             every { locResult.lastLocation } returns location
-            every { locClient.requestLocationUpdates(any(), any(), looper) } answers {
+            every {
+                locClient.requestLocationUpdates(any<LocationRequest>(), any<LocationCallback>(), any<Looper>())
+            } answers {
                 val request = arg<LocationRequest>(0)
-                request.interval shouldBe 5000L
-                request.fastestInterval shouldBe request.interval
+                request.intervalMillis shouldBe 5000L
+                request.minUpdateIntervalMillis shouldBe request.intervalMillis
                 request.priority shouldBe Priority.PRIORITY_HIGH_ACCURACY
                 val callback = arg<LocationCallback>(1)
                 callback.onLocationResult(locResult)
                 refCallback.set(callback)
-                mockk()
+                mockk<com.google.android.gms.tasks.Task<Void>>()
             }
-            every { locClient.removeLocationUpdates(any<LocationCallback>()) } returns mockk()
+            every { locClient.removeLocationUpdates(any<LocationCallback>()) } returns mockk<com.google.android.gms.tasks.Task<Void>>()
             val dispatcher = initDispatcher()
             val retriever = LocationRetrieverImpl(locClient, gpsTimeout)
 
@@ -75,13 +76,15 @@ class LocationRetrieverImplSpec : StringSpec() {
         "LocationProcessor should handle a timeout when retrieving the location" {
             val locClient = mockk<FusedLocationProviderClient>()
             mockLooper()
-            every { locClient.requestLocationUpdates(any(), any(), any<Looper>()) } returns mockk()
-            every { locClient.removeLocationUpdates(any<LocationCallback>()) } returns mockk()
+            every {
+                locClient.requestLocationUpdates(any<LocationRequest>(), any<LocationCallback>(), any<Looper>())
+            } returns mockk<com.google.android.gms.tasks.Task<Void>>()
+            every { locClient.removeLocationUpdates(any<LocationCallback>()) } returns mockk<com.google.android.gms.tasks.Task<Void>>()
             initDispatcher()
             val retriever = LocationRetrieverImpl(locClient, gpsTimeout)
 
             retriever.fetchLocation() shouldBe null
-            verify { locClient.removeLocationUpdates(any() as LocationCallback) }
+            verify { locClient.removeLocationUpdates(any<LocationCallback>()) }
         }
     }
 

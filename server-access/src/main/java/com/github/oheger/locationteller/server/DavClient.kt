@@ -15,6 +15,7 @@
  */
 package com.github.oheger.locationteller.server
 
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.slf4j.LoggerFactory
@@ -47,7 +48,7 @@ class DavClient(val config: ServerConfig, private val trackHttpClient: TrackHttp
     suspend fun upload(path: String, content: String): Boolean {
         val request = createRequest(resolvePath(path)) {
             put(content.toRequestBody())
-        }
+        } ?: return false
         val response = trackHttpClient.update(request)
         return response.successful
     }
@@ -70,7 +71,7 @@ class DavClient(val config: ServerConfig, private val trackHttpClient: TrackHttp
             header(HeaderAccept, MediaXml)
             header(HeaderDepth, DepthValue)
             method(MethodPropFind, null)
-        }
+        } ?: return DummyFolder
         val response = trackHttpClient.request(request)
         return if (response.successful) {
             parseFolderContent(response, path)
@@ -85,7 +86,7 @@ class DavClient(val config: ServerConfig, private val trackHttpClient: TrackHttp
     suspend fun delete(path: String): Boolean {
         val request = createRequest(resolvePath(path)) {
             delete()
-        }
+        } ?: return false
         val response = trackHttpClient.update(request)
         return response.successful && response.status != MultiStatus
     }
@@ -99,7 +100,7 @@ class DavClient(val config: ServerConfig, private val trackHttpClient: TrackHttp
         val resolvedPath = appendSeparator(resolvePath(path))
         val request = createRequest(resolvedPath) {
             method("MKCOL", null)
-        }
+        } ?: return false
         val response = trackHttpClient.update(request)
         // Status 'Method not allowed' is returned if the folder already exists.
         // This is treated as success here because for the further proceeding it
@@ -116,7 +117,7 @@ class DavClient(val config: ServerConfig, private val trackHttpClient: TrackHttp
      */
     suspend fun readFile(path: String): String {
         val resolvedPath = resolvePath(path)
-        val request = createRequest(resolvedPath) {}
+        val request = createRequest(resolvedPath) {} ?: return ""
         val response = trackHttpClient.request(request)
         return response.content
     }
@@ -152,14 +153,19 @@ class DavClient(val config: ServerConfig, private val trackHttpClient: TrackHttp
      * Convenience function to create and initialize request objects. A builder
      * is already created and configured with the URI and the default
      * authorization header. Further properties of the request can be
-     * initialized in the passed in block.
+     * initialized in the passed in block. If the URI is invalid (for instance
+     * because the server configuration is incomplete), result is *null*.
      * @param uri the URI of the request
      * @param block the block that initializes the request
-     * @return the initialized request
+     * @return the initialized request or *null* if the URI cannot be used
      */
-    private fun createRequest(uri: String, block: Request.Builder.() -> Unit): Request {
+    private fun createRequest(uri: String, block: Request.Builder.() -> Unit): Request? {
+        val url = runCatching { uri.toHttpUrl() }.getOrElse { e ->
+            log.error("Invalid server URI: $uri", e)
+            return null
+        }
         val builder = Request.Builder()
-            .url(uri)
+            .url(url)
             .header(HeaderAuthorization, authorizationHeader)
         builder.block()
         return builder.build()

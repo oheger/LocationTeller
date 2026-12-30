@@ -119,10 +119,10 @@ class LocationRetrieverImpl(
         private const val updateInterval = 5000L
 
         /** The request for a location update.*/
-        private val locationRequest = LocationRequest.create().apply {
-            interval = updateInterval
-            fastestInterval = updateInterval
-            priority = Priority.PRIORITY_HIGH_ACCURACY
-        }
+        private val locationRequest: LocationRequest = LocationRequest.Builder(
+            Priority.PRIORITY_HIGH_ACCURACY,
+            updateInterval
+        ).setMinUpdateIntervalMillis(updateInterval)
+            .build()
     }
 }

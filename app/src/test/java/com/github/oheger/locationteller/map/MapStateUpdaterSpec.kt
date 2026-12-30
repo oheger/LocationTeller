@@ -25,7 +25,6 @@ import com.github.oheger.locationteller.track.LocationRetriever
 import com.github.oheger.locationteller.track.LocationRetrieverFactory
 import com.github.oheger.locationteller.track.TrackTestHelper
 
-import io.kotest.core.listeners.TestListener
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -44,7 +43,7 @@ import kotlinx.coroutines.withTimeout
  * Test class for [MapStateUpdater].
  */
 class MapStateUpdaterSpec : StringSpec() {
-    override fun listeners(): List<TestListener> = listOf(ResetDispatcherListener)
+    override val extensions = listOf(ResetDispatcherListener)
 
     init {
         "An instance can be created using the factory function" {
