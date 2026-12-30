@@ -11,7 +11,7 @@
 - `AndroidManifest.xml` references `@string/google_maps_key`, which is not checked in: provide `app/src/main/res/values/google_maps_api.xml` defining that string resource (or `:app` resource processing fails); a debug-only key overrides it at `app/src/debug/res/values/google_maps_api.xml` (build-type resources win over `main`). `.gitignore` ignores only the exact name `google_maps_api.xml`, so add any differently named key file to `.gitignore` or `.git/info/exclude` to avoid committing a key.
 - Dependency versions are `version*` properties in root `gradle.properties`, not a version catalog: loaded with `providers.gradleProperty("versionX").get()` in both `app/build.gradle.kts` and `server-access/build.gradle.kts` (Kotlin DSL). Jetifier is disabled (`android.useAndroidX=true` only). `material-icons-core` is pinned to `versionComposeIcons=1.7.8` — its final release, while other Compose artifacts use `versionCompose=1.13.1`.
 - `app/build.gradle.kts` configures Kotlin in the top-level `kotlin { compilerOptions { ... } }` block (opt-ins for `ObsoleteCoroutinesApi`, `ExperimentalCoroutinesApi`, `ExperimentalPermissionsApi`, and `-jvm-default=no-compatibility`; `jvmTarget` comes from `compileOptions`), and disables `compileReleaseUnitTest` because some release test dependencies cannot be resolved — use debug unit tests.
-- New Kotlin sources carry the `Copyright 2019-2022 The Developers.` Apache-2.0 header used throughout the repo.
+- New Kotlin sources carry the `Copyright 2019-2027 The Developers.` Apache-2.0 header used throughout the repo.
 
 ## Commands
 - `./gradlew :app:assembleDebug` — build the app (requires SDK + Maps key).
