@@ -72,7 +72,7 @@ import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MarkerInfoWindow
-import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 
 internal const val TAG_REC_MAP_VIEW = "rec_map_view"
 internal const val TAG_REC_UPDATE_INDICATOR = "rec_update_indicator"
@@ -191,7 +191,7 @@ fun MapView(
     ) {
         markers.forEach { options ->
             MarkerInfoWindow(
-                state = MarkerState(position = options.position),
+                state = rememberUpdatedMarkerState(options.position),
                 alpha = options.alpha,
                 icon = options.icon,
                 zIndex = options.zIndex,
