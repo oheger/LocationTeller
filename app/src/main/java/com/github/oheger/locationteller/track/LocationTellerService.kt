@@ -20,6 +20,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -164,7 +165,17 @@ class LocationTellerService(
         val nextUpdateTime = calculateNextUpdateTime(nextUpdate)
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val alarmInfo = AlarmManager.AlarmClockInfo(nextUpdateTime, pendingIntent)
-        alarmManager.setAlarmClock(alarmInfo, pendingIntent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            Log.w(tag, "Permission for exact alarms is not granted. Stopping service.")
+            stopSelf()
+            return
+        }
+        try {
+            alarmManager.setAlarmClock(alarmInfo, pendingIntent)
+        } catch (e: SecurityException) {
+            Log.w(tag, "Could not schedule exact alarm. Stopping service.", e)
+            stopSelf()
+        }
     }
 
     /**
